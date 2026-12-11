@@ -39,3 +39,42 @@ table th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transf
 @media (max-width:640px){.brand{height:30px}}
 .brand-sl{height:20px;width:auto;display:block;padding-left:14px;margin-left:2px;border-left:1px solid rgba(143,187,255,.3);box-sizing:content-box}
 @media (max-width:640px){.brand-sl{height:15px;padding-left:10px}}
+
+/* ---- Astral look: starfield, grid, glow, small motion ---- */
+@keyframes a-rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes a-spin{from{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}
+@keyframes a-spin2{from{transform:translate(-50%,-50%) rotateY(70deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateY(70deg) rotateZ(-360deg)}}
+@keyframes a-drift{to{background-position:-260px 200px}}
+@keyframes a-twinkle{from{opacity:.45}to{opacity:.95}}
+@keyframes a-glow{0%,100%{box-shadow:0 0 10px 1px rgba(91,155,255,.45)}50%{box-shadow:0 0 22px 5px rgba(91,155,255,.8)}}
+@keyframes a-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+
+/* page starfield behind everything */
+body::before{content:"";position:fixed;inset:-200px 0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(1.6px 1.6px at 20px 30px,rgba(214,228,255,.8),transparent),radial-gradient(1.2px 1.2px at 90px 120px,rgba(214,228,255,.55),transparent),radial-gradient(1.8px 1.8px at 160px 60px,rgba(200,180,255,.7),transparent),radial-gradient(1.2px 1.2px at 230px 170px,rgba(214,228,255,.45),transparent);
+  background-size:260px 200px;animation:a-drift 140s linear infinite,a-twinkle 7s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(143,187,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(143,187,255,.045) 1px,transparent 1px);background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%)}
+html body{background-attachment:fixed}
+
+/* main page: gentle entrance */
+html.intro .tile,html.intro .col{animation:a-rise .6s cubic-bezier(.2,.8,.2,1) both}
+html.intro .tiles .tile:nth-child(2){animation-delay:.05s}html.intro .tiles .tile:nth-child(3){animation-delay:.1s}html.intro .tiles .tile:nth-child(4){animation-delay:.15s}
+html.intro .tiles .tile:nth-child(5){animation-delay:.2s}html.intro .tiles .tile:nth-child(6){animation-delay:.25s}html.intro .tiles .tile:nth-child(7){animation-delay:.3s}html.intro .tiles .tile:nth-child(8){animation-delay:.35s}
+.card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4),0 0 0 1px rgba(91,155,255,.5)}
+.live.on .dot{animation:a-glow 2.4s ease-in-out infinite}
+.top .brand{filter:drop-shadow(0 0 10px rgba(91,155,255,.35))}
+html body .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#5B9BFF,transparent);background-size:200% 100%;opacity:.6;animation:a-line 6s linear infinite}
+@keyframes a-line{from{background-position:0 0}to{background-position:200% 0}}
+.top{position:sticky}
+
+/* sign-in page: orbit rings and glow behind the card */
+#gate{overflow:hidden;perspective:1100px}
+#gate::before,#gate::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:1.5px solid rgba(143,187,255,.45);box-shadow:0 0 28px rgba(91,155,255,.25),inset 0 0 28px rgba(91,155,255,.18)}
+#gate::before{width:min(760px,130vw);height:min(760px,130vw);animation:a-spin 48s linear infinite;border-style:dashed;opacity:.7}
+#gate::after{width:min(560px,100vw);height:min(560px,100vw);animation:a-spin2 36s linear infinite;border-color:rgba(196,219,255,.5)}
+.gcard{position:relative;z-index:1;animation:a-rise .8s cubic-bezier(.2,.8,.2,1) both}
+.gcard .brand-lg{filter:drop-shadow(0 0 16px rgba(91,155,255,.5));animation:a-float 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){body::before,#gate::before,#gate::after,.tile,.col,.gcard,.brand-lg,.live.on .dot,.top::after{animation:none!important}}
