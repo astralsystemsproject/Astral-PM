@@ -52,7 +52,7 @@ button{cursor:pointer}
 .gcard label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
 .gcard input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:9px 11px;font:inherit}
 </style>
-<div id="gate" hidden><div class="gcard"><h2>Skyline move planner</h2><p id="gMsg"></p><label id="gL">Work email<input id="gEmail" type="email" autocomplete="email" placeholder="name@company.com"></label><button class="btn primary" id="gBtn" type="button">Send me a sign-in link</button><p id="gNote" style="font-size:12px"></p></div></div>
+<div id="gate" hidden><div class="gcard"><h2>Skyline move planner</h2><p id="gMsg"></p><label id="gL">Work email<input id="gEmail" type="email" autocomplete="username" placeholder="name@company.com"></label><label id="gP">Password<input id="gPass" type="password" autocomplete="current-password"></label><button class="btn primary" id="gBtn" type="button">Send me a sign-in link</button><p id="gNote" style="font-size:12px"></p></div></div>
 <header class="top">
   <div><h1>Skyline move planner</h1><div class="sub" id="sub">Boscombe to Skyline, Units 5 to 8, moving in four phases</div></div>
   <div class="grow"></div>
@@ -347,11 +347,11 @@ function patchTask(t,patch){var hs=logOf(t,patch);if(hs)patch.hist=hs;return sav
 
 var auth=null,fs=null,me=null,ADMIN="",pendingLink=false,unsubs=[],seedOffered=false;
 function showGate(mode,msg){
-  var g=$("#gate");g.hidden=false;var m=$("#gMsg"),L=$("#gL"),B=$("#gBtn"),N=$("#gNote");N.textContent=msg||"";L.style.display="";B.style.display="";
-  if(mode==="setup"){m.textContent="This copy is not connected to a database yet. Add the Firebase settings to firebase-config.js, as described in README.md, then reload.";L.style.display="none";B.style.display="none"}
+  var g=$("#gate");g.hidden=false;$("#gP").style.display="";var m=$("#gMsg"),L=$("#gL"),B=$("#gBtn"),N=$("#gNote");N.textContent=msg||"";L.style.display="";B.style.display="";
+  if(mode==="setup"){m.textContent="This copy is not connected to a database yet. Add the Firebase settings to firebase-config.js, as described in README.md, then reload.";L.style.display="none";$("#gP").style.display="none";B.style.display="none"}
   else if(mode==="sent"){m.textContent="Check your inbox. We sent a sign-in link to "+(msg||"your email")+". Open it on this device to come straight in.";N.textContent="";L.style.display="none";B.style.display="none"}
   else if(mode==="confirm"){m.textContent="Confirm your email address to finish signing in.";B.textContent="Finish signing in"}
-  else{m.textContent="Sign in with your work email. We email you a one-time link, so there is no password.";B.textContent="Send me a sign-in link"}
+  else{m.textContent="Sign in with your work email and password. Ask Jiffin if you need an account.";B.textContent="Sign in"}
 }
 function hideGate(){$("#gate").hidden=true}
 function start(){
@@ -359,18 +359,16 @@ function start(){
   if(!cfg||!cfg.apiKey||/PASTE/i.test(cfg.apiKey)){showGate("setup");setLive(false,"Not connected");return}
   try{firebase.initializeApp(cfg)}catch(e){}
   auth=firebase.auth();fs=firebase.firestore();ADMIN=String(window.ADMIN_EMAIL||"").trim().toLowerCase();
-  pendingLink=auth.isSignInWithEmailLink(location.href);
+  pendingLink=false;
   $("#gBtn").onclick=function(){
-    var em=($("#gEmail").value||"").trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$("#gNote").textContent="Enter a valid email address.";return}
-    var b=$("#gBtn");b.disabled=true;
-    if(pendingLink){auth.signInWithEmailLink(em,location.href).then(function(){pendingLink=false;history.replaceState(null,"",location.pathname)}).catch(function(){b.disabled=false;showGate("login","That link has expired or was already used. Request a new one.");pendingLink=false})}
-    else{auth.sendSignInLinkToEmail(em,{url:location.origin+location.pathname,handleCodeInApp:true}).then(function(){try{localStorage.setItem("skyEmail",em)}catch(e){}b.disabled=false;showGate("sent",em)}).catch(function(e){b.disabled=false;$("#gNote").textContent="Could not send the link. Check the address and try again."})}
+    var em=($("#gEmail").value||"").trim().toLowerCase(),pw=$("#gPass").value||"";
+    if(!/^\S+@\S+\.\S+$/.test(em)||!pw){$("#gNote").textContent="Enter your email and password.";return}
+    var b=$("#gBtn");b.disabled=true;$("#gNote").textContent="Signing in...";
+    auth.signInWithEmailAndPassword(em,pw).then(function(){b.disabled=false;$("#gPass").value="";$("#gNote").textContent=""}).catch(function(e){b.disabled=false;$("#gNote").textContent=(e&&(e.code==="auth/too-many-requests"))?"Too many attempts. Wait a few minutes and try again.":"Email or password is not right. Ask Jiffin if you need a new password."})
   };
   $("#gEmail").addEventListener("keydown",function(e){if(e.key==="Enter")$("#gBtn").click()});
+  $("#gPass").addEventListener("keydown",function(e){if(e.key==="Enter")$("#gBtn").click()});
   $("#bOut").onclick=function(){auth.signOut()};
-  if(pendingLink){var em=null;try{em=localStorage.getItem("skyEmail")}catch(e){}
-    if(em){auth.signInWithEmailLink(em,location.href).then(function(){pendingLink=false;try{localStorage.removeItem("skyEmail")}catch(e){}history.replaceState(null,"",location.pathname)}).catch(function(){pendingLink=false;showGate("login","That link has expired or was already used. Request a new one.")})}
-    else showGate("confirm")}
   auth.onAuthStateChanged(function(u){
     unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];
     if(!u){me=null;db=null;$("#bOut").style.display="none";setLive(false,"Signed out");if(!pendingLink)showGate("login");return}
