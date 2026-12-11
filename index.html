@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skyline move planner</title>
+<link rel="icon" href="astral-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -52,8 +53,9 @@ button{cursor:pointer}
 .gcard label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
 .gcard input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:9px 11px;font:inherit}
 </style>
-<div id="gate" hidden><div class="gcard"><h2>Skyline move planner</h2><p id="gMsg"></p><label id="gL">Work email<input id="gEmail" type="email" autocomplete="username" placeholder="name@company.com"></label><label id="gP">Password<input id="gPass" type="password" autocomplete="current-password"></label><button class="btn primary" id="gBtn" type="button">Send me a sign-in link</button><p id="gNote" style="font-size:12px"></p></div></div>
+<div id="gate" hidden><div class="gcard"><img class="brand-lg" src="astral-logo.png" alt="Astral Systems"><h2>Skyline move planner</h2><p id="gMsg"></p><label id="gL">Work email<input id="gEmail" type="email" autocomplete="username" placeholder="name@company.com"></label><label id="gP">Password<input id="gPass" type="password" autocomplete="current-password"></label><button class="btn primary" id="gBtn" type="button">Send me a sign-in link</button><p id="gNote" style="font-size:12px"></p></div></div>
 <header class="top">
+  <img class="brand" src="astral-logo.png" alt="Astral Systems">
   <div><h1>Skyline move planner</h1><div class="sub" id="sub">Boscombe to Skyline, Units 5 to 8, moving in four phases</div></div>
   <div class="grow"></div>
   <span class="live" id="live"><span class="dot"></span><span id="liveText">Connecting</span></span>

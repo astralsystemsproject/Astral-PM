@@ -32,3 +32,8 @@ input,select,textarea{background:#141922;border-color:var(--line);color:var(--in
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 table th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 ::selection{background:rgba(91,155,255,.4)}
+/* logo */
+.brand{height:38px;width:auto;display:block}
+.brand-lg{height:64px;width:auto;display:block;margin:0 auto 6px}
+.gcard h2{text-align:center}
+@media (max-width:640px){.brand{height:30px}}
