@@ -767,6 +767,6 @@ render();start();
 })();
 </script>
 <link rel="stylesheet" href="astral-theme.css">
-<script>(function(){var h=document.documentElement;h.classList.add("intro");setTimeout(function(){h.classList.remove("intro")},1800)})()</script>
+<script>(function(){var h=document.documentElement;h.classList.add("intro");function hh(){var t=document.querySelector(".top");if(t)h.style.setProperty("--hh",t.offsetHeight+"px")}window.addEventListener("load",hh);window.addEventListener("resize",hh);setTimeout(hh,300);setTimeout(function(){h.classList.remove("intro")},1800)})()</script>
 </body>
 </html>

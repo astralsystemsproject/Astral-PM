@@ -78,3 +78,18 @@ html body .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;he
 .gcard{position:relative;z-index:1;animation:a-rise .8s cubic-bezier(.2,.8,.2,1) both}
 .gcard .brand-lg{filter:drop-shadow(0 0 16px rgba(91,155,255,.5));animation:a-float 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){body::before,#gate::before,#gate::after,.tile,.col,.gcard,.brand-lg,.live.on .dot,.top::after{animation:none!important}}
+
+/* ---- left side navigation (wide screens) ---- */
+@media (min-width:900px){
+  html body .wrap{max-width:none;margin:0;padding-left:252px;padding-right:20px}
+  html body .tabs{position:fixed;left:0;top:var(--hh,73px);bottom:0;width:224px;z-index:5;display:flex;flex-direction:column;gap:2px;
+    padding:18px 12px;overflow-y:auto;border:0;border-right:1px solid rgba(143,187,255,.2);border-radius:0;
+    background:linear-gradient(180deg,rgba(27,33,44,.92),rgba(20,25,34,.92));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  html body .tabs::before{content:"Project views";font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 12px 10px}
+  html body .tabs button{width:100%;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;color:var(--muted);position:relative;
+    transition:background-color .2s,color .2s,transform .2s}
+  html body .tabs button:hover{background:rgba(143,187,255,.09);color:var(--ink);transform:translateX(2px)}
+  html body .tabs button[aria-pressed="true"]{background:rgba(91,155,255,.16);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(91,155,255,.4)}
+  html body .tabs button[aria-pressed="true"]::before{content:"";position:absolute;left:-12px;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+}
+html body .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
