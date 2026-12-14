@@ -239,6 +239,7 @@ dialog::backdrop{background:rgba(10,16,24,.5)}
       <label>Boscombe exit date<input id="sExit" type="date"></label>
       <label class="full">Team members (one per line, used for owner suggestions)<textarea id="sTeam"></textarea></label>
       <label class="full" id="sAccW" style="display:none">People who can open and edit the planner (work email addresses, one per line)<textarea id="sAcc"></textarea></label>
+      <div class="full" id="sDelW" style="display:none"><button class="btn danger" id="sDel" type="button">Delete all tasks</button><span style="color:var(--muted);font-size:12px;margin-left:8px">Admin only. Cannot be undone.</span></div>
     </div>
     <div class="df"><span class="grow"></span><button class="btn" type="button" id="sCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
   </form>
@@ -730,8 +731,16 @@ function tplView(){
 var dS=$("#dSet");
 $("#bSettings").onclick=function(){var box=$("#sPh");box.textContent="";phs().forEach(function(x,i){box.append(h("div",{style:"display:grid;grid-template-columns:1fr 150px;gap:8px"},h("input",{id:"pn"+i,value:x.n,maxlength:"80","aria-label":"Phase "+(i+1)+" name"}),h("input",{id:"pd"+i,type:"date",value:x.d,"aria-label":"Phase "+(i+1)+" date"})))});$("#sExit").value=meta.exitDate||"";$("#sTeam").value=(meta.team||[]).join("\n");dS.showModal()};
 var _bs=$("#bSettings").onclick;
-$("#bSettings").onclick=function(){_bs();var adm=!!(me&&me===ADMIN);$("#sAccW").style.display=adm?"":"none";if(adm&&db)db.doc("meta/access").get().then(function(s){$("#sAcc").value=s.exists?(s.data().emails||[]).join("\n"):ADMIN},function(){})};
+$("#bSettings").onclick=function(){_bs();var adm=!!(me&&me===ADMIN);$("#sDelW").style.display=adm?"":"none";$("#sAccW").style.display=adm?"":"none";if(adm&&db)db.doc("meta/access").get().then(function(s){$("#sAcc").value=s.exists?(s.data().emails||[]).join("\n"):ADMIN},function(){})};
 $("#fSet").addEventListener("submit",function(){if(me&&me===ADMIN&&db&&$("#sAccW").style.display!=="none"){var em=$("#sAcc").value.split(/[\s,;]+/).map(function(x){return x.trim().toLowerCase()}).filter(function(x){return /^\S+@\S+\.\S+$/.test(x)});if(em.indexOf(ADMIN)<0)em.push(ADMIN);guard(db.doc("meta/access").set({emails:em}))}});
+$("#sDel").onclick=function(){
+  if(!(me&&me===ADMIN&&db))return;
+  var n=Object.keys(tasks||{}).length;if(!n){toast("There are no tasks to delete");return}
+  if(!confirm("Delete all "+n+" tasks for everyone? This cannot be undone."))return;
+  var ids=Object.keys(tasks),i=0;
+  function next(){if(i>=ids.length){toast("All tasks deleted");return}var b=db.batch();ids.slice(i,i+400).forEach(function(id){b.delete(db.doc("tasks/"+id))});i+=400;b.commit().then(next,function(){toast("Could not delete the tasks")})}
+  next();dS.close()
+};
 $("#sCancel").onclick=$("#xSet").onclick=function(){dS.close()};
 $("#fSet").addEventListener("submit",function(e){e.preventDefault();
   var m={phases:phs().map(function(x,i){return{n:($("#pn"+i).value||x.n).trim(),d:$("#pd"+i).value||x.d}}),exitDate:$("#sExit").value||meta.exitDate,team:$("#sTeam").value.split("\n").map(function(x){return x.trim()}).filter(Boolean)};
